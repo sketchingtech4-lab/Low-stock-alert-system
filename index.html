@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StockWise | Inventory Management</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        [hidden] {
+            display: none !important;
+        }
+
+        .page-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .search-input,
+        .form-input,
+        .form-select {
+            padding: 11px 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .search-input {
+            min-width: 240px;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+        }
+
+        .primary-button {
+            background: #5145e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 18px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .primary-button:hover {
+            background: #4035c5;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-full {
+            grid-column: 1 / -1;
+        }
+
+        .form-message {
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-full {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span>StockWise</span>
+        </div>
+
+        <nav class="navigation">
+
+            <p class="nav-heading">MENU</p>
+
+            <a href="#" class="nav-link active" data-section="dashboard">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="#" class="nav-link" data-section="products">
+                <span>▤</span> Products
+            </a>
+
+            <a href="#" class="nav-link" data-section="movements">
+                <span>⇄</span> Stock Movements
+            </a>
+
+            <a href="#" class="nav-link" data-section="alerts">
+                <span>⚠</span> Low Stock Alerts
+            </a>
+
+            <a href="#" class="nav-link" data-section="suppliers">
+                <span>♙</span> Suppliers
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>StockWise Inventory</p>
+            <small>Inventory Management System</small>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div>
+                <h1 id="pageTitle">Dashboard</h1>
+
+                <p id="pageSubtitle">
+                    Welcome back! Here's your inventory overview.
+                </p>
+            </div>
+
+            <div class="user-profile">
+
+                <div class="user-avatar">A</div>
+
+                <div>
+                    <h4>Administrator</h4>
+                    <small>Inventory Manager</small>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- ================================= -->
+        <!-- DASHBOARD SECTION -->
+        <!-- ================================= -->
+
+        <section id="dashboardSection" class="dashboard-section">
+
+            <div class="section-title">
+                <h2>Inventory Overview</h2>
+                <p>Monitor your stock performance.</p>
+            </div>
+
+            <div class="stats-container">
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">▤</div>
+                    <p>Total Products</p>
+                    <h2 id="totalProducts">0</h2>
+                    <small>Products registered</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">▦</div>
+                    <p>Total Stock Units</p>
+                    <h2 id="totalStock">0</h2>
+                    <small>Units currently available</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon red">⚠</div>
+                    <p>Low Stock Items</p>
+                    <h2 id="lowStockCount">0</h2>
+                    <small>Require restocking</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">₹</div>
+                    <p>Inventory Value</p>
+                    <h2 id="inventoryValue">₹0</h2>
+                    <small>Estimated stock value</small>
+                </div>
+
+            </div>
+
+
+            <!-- DASHBOARD LOW STOCK TABLE -->
+
+            <div class="content-card">
+
+                <div class="card-header">
+
+                    <div>
+                        <h2>Low Stock Alerts</h2>
+                        <p>Products that need immediate attention.</p>
+                    </div>
+
+                    <span class="alert-badge">Action Required</span>
+
+                </div>
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Available Stock</th>
+                                <th>Minimum Stock</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="lowStockTable">
+                            <tr>
+                                <td colspan="5">Loading products...</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- RECENT INVENTORY -->
+
+            <div class="content-card">
+
+                <div class="card-header">
+
+                    <div>
+                        <h2>Recent Inventory</h2>
+                        <p>Overview of your products.</p>
+                    </div>
+
+                    <a href="#" class="view-link" id="viewAllProducts">
+                        View All
+                    </a>
+
+                </div>
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Product Name</th>
+                                <th>SKU</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="productTable">
+                            <tr>
+                                <td colspan="5">Loading products...</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================= -->
+        <!-- PRODUCTS SECTION -->
+        <!-- ================================= -->
+
+        <section id="productsSection" hidden>
+
+            <div class="section-title">
+                <h2>Product Inventory</h2>
+                <p>View and manage all your registered products.</p>
+            </div>
+
+            <div class="content-card">
+
+                <div class="page-actions">
+
+                    <input
+                        type="text"
+                        id="productSearch"
+                        class="search-input"
+                        placeholder="Search products or SKU..."
+                    >
+
+                    <button class="primary-button" id="addProductButton">
+                        + Add New Product
+                    </button>
+
+                </div>
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Product Name</th>
+                                <th>SKU</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Minimum Stock</th>
+                                <th>Unit Price</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="productsManagementTable">
+                            <tr>
+                                <td colspan="7">Loading products...</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================= -->
+        <!-- STOCK MOVEMENTS SECTION -->
+        <!-- ================================= -->
+
+        <section id="movementsSection" hidden>
+
+            <div class="section-title">
+                <h2>Stock Movements</h2>
+                <p>Track incoming and outgoing inventory.</p>
+            </div>
+
+            <!-- ADD MOVEMENT FORM -->
+
+            <div class="content-card">
+
+                <div class="card-header">
+                    <div>
+                        <h2>Record Stock Movement</h2>
+                        <p>Record stock received or stock issued.</p>
+                    </div>
+                </div>
+
+                <form id="movementForm">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="movementProduct">Select Product</label>
+
+                            <select
+                                id="movementProduct"
+                                class="form-select"
+                                required
+                            >
+                                <option value="">Select a product</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="movementType">Movement Type</label>
+
+                            <select
+                                id="movementType"
+                                class="form-select"
+                                required
+                            >
+                                <option value="">Select movement type</option>
+                                <option value="IN">Stock In</option>
+                                <option value="OUT">Stock Out</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="movementQuantity">Quantity</label>
+
+                            <input
+                                type="number"
+                                id="movementQuantity"
+                                class="form-input"
+                                min="1"
+                                required
+                                placeholder="Enter quantity"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="movementNotes">Notes</label>
+
+                            <input
+                                type="text"
+                                id="movementNotes"
+                                class="form-input"
+                                placeholder="Optional description"
+                            >
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="primary-button">
+                        Record Movement
+                    </button>
+
+                    <p id="movementMessage" class="form-message"></p>
+
+                </form>
+
+            </div>
+
+
+            <!-- MOVEMENT HISTORY -->
+
+            <div class="content-card">
+
+                <div class="card-header">
+                    <div>
+                        <h2>Movement History</h2>
+                        <p>Previously recorded stock movements.</p>
+                    </div>
+                </div>
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Movement Type</th>
+                                <th>Quantity</th>
+                                <th>Date</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="movementsTable">
+                            <tr>
+                                <td colspan="5">Loading movements...</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================= -->
+        <!-- LOW STOCK ALERTS SECTION -->
+        <!-- ================================= -->
+
+        <section id="alertsSection" hidden>
+
+            <div class="section-title">
+                <h2>Low Stock Alerts</h2>
+                <p>Monitor products that need immediate restocking.</p>
+            </div>
+
+            <div class="content-card">
+
+                <div class="card-header">
+
+                    <div>
+                        <h2>Products Requiring Restock</h2>
+                        <p>
+                            Products whose available quantity is at or below
+                            their minimum stock level.
+                        </p>
+                    </div>
+
+                    <span class="alert-badge">Action Required</span>
+
+                </div>
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Product Name</th>
+                                <th>SKU</th>
+                                <th>Category</th>
+                                <th>Available Stock</th>
+                                <th>Minimum Stock</th>
+                                <th>Unit Price</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="alertsTable">
+                            <tr>
+                                <td colspan="7">Loading alerts...</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================= -->
+        <!-- SUPPLIERS SECTION -->
+        <!-- ================================= -->
+
+        <section id="suppliersSection" hidden>
+
+            <div class="section-title">
+                <h2>Suppliers</h2>
+                <p>View and manage your inventory suppliers.</p>
+            </div>
+
+            <div class="content-card">
+
+                <div class="card-header">
+
+                    <div>
+                        <h2>Supplier Directory</h2>
+                        <p>List of registered suppliers.</p>
+                    </div>
+
+                </div>
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Supplier Name</th>
+                                <th>Contact Person</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Address</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="suppliersTable">
+                            <tr>
+                                <td colspan="5">Loading suppliers...</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer>
+            <p>© 2027 StockWise. All rights reserved.</p>
+        </footer>
+
+    </main>
+
+
+    <!-- JAVASCRIPT LIBRARIES -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="supabase.js"></script>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
